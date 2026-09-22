@@ -1,887 +1,401 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Russell Evans</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Russell Evans | Computer Science, UC Santa Cruz</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cpolygon points='130,50 40,150 120,150' fill='%233bb8a7'/%3E%3Cpolygon points='130,50 120,150 200,150' fill='%235b8fe0'/%3E%3Cpolygon points='130,50 200,150 270,50' fill='%238fd3e6'/%3E%3Cpolygon points='270,50 200,150 280,150' fill='%238a67d8'/%3E%3Cpolygon points='270,50 280,150 360,150' fill='%23d86aa6'/%3E%3Cpolygon points='40,150 120,150 200,370' fill='%236ccb7c'/%3E%3Cpolygon points='120,150 200,150 200,370' fill='%234a7fd6'/%3E%3Cpolygon points='200,150 280,150 200,370' fill='%23e3b04b'/%3E%3Cpolygon points='280,150 360,150 200,370' fill='%233bb8a7'/%3E%3C/svg%3E">
+  <meta name="description" content="Russell Evans, computer science student at UC Santa Cruz. Systems programming in C, and Project: OPAL, a game built on a C engine.">
+  <!-- Link previews (LinkedIn, Discord, iMessage) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Russell Evans">
+  <meta property="og:description" content="Computer science student at UC Santa Cruz. Systems programming in C, a game built on my own C engine, and a move into security.">
+  <meta property="og:url" content="https://rulevans-hue.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:        #080b0f;
-      --bg2:       #0d1117;
-      --bg3:       #111820;
-      --border:    #1e2d3d;
-      --accent:    #00d4ff;
-      --accent2:   #00ff9d;
-      --dim:       #4a6278;
-      --text:      #c9d8e8;
-      --text-soft: #7a9ab5;
-      --font-mono: 'JetBrains Mono', monospace;
-      --font-sans: 'Syne', sans-serif;
+      --bg: #eaf0f3;
+      --surface: #f7fafb;
+      --ink: #18212e;
+      --muted: #4d5a6b;
+      --line: #c9d4dc;
+      --accent: #2f62c4;
+      --opal-body: #dfe8ee;
+      --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --measure: 68ch;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121822;
+        --surface: #1a2230;
+        --ink: #e6ecf2;
+        --muted: #9aa8b8;
+        --line: #2c3747;
+        --accent: #86aaf2;
+        --opal-body: #253041;
+      }
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
     body {
+      margin: 0;
       background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1.0625rem;
       line-height: 1.6;
-      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+    img, video { max-width: 100%; display: block; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-    /* ── Noise overlay ───────────────────────────────────────── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.4;
-    }
+    .wrap { width: min(1080px, 100% - 3rem); margin-inline: auto; }
+    .skip { position: absolute; left: 1rem; top: -3rem; padding: 0.5rem 1rem; background: var(--ink); color: var(--bg); border-radius: 6px; z-index: 10; }
+    .skip:focus { top: 1rem; }
 
-    /* ── Grid background ─────────────────────────────────────── */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 40px 40px;
-      opacity: 0.15;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* ── Navigation ──────────────────────────────────────────── */
-    nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
+    /* ---------- Nav ---------- */
+    .nav {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
+      gap: 1.75rem;
+      padding: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+    .nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+    .nav a:hover { color: var(--ink); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
       align-items: center;
-      padding: 1.2rem 3rem;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8, 11, 15, 0.85);
-      backdrop-filter: blur(12px);
+      gap: 2rem;
+      padding: 3rem 0 5rem;
     }
-
-    .nav-logo {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: var(--accent);
-      letter-spacing: 0.05em;
+    .hero h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(3.4rem, 9vw, 7rem);
+      line-height: 0.92;
+      letter-spacing: -0.035em;
+      margin: 0 0 1.75rem;
     }
-
-    .nav-logo span { color: var(--dim); }
-
-    .nav-links {
-      display: flex;
-      gap: 2.5rem;
-      list-style: none;
+    .hero h1 span { display: block; }
+    .hero p {
+      max-width: 34ch;
+      font-size: 1.2rem;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
     }
-
-    .nav-links a {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-soft);
-      text-decoration: none;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: var(--accent); }
-
-    /* ── Sections ────────────────────────────────────────────── */
-    section {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* ── Hero ────────────────────────────────────────────────── */
-    #hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      padding: 0 3rem;
-      padding-top: 5rem;
-    }
-
-    .hero-inner {
-      max-width: 900px;
-    }
-
-    .hero-tag {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--accent);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp 0.6s ease forwards 0.1s;
-    }
-
-    .hero-tag::before {
-      content: '> ';
-      color: var(--dim);
-    }
-
-    h1 {
-      font-size: clamp(3rem, 8vw, 7rem);
-      font-weight: 800;
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp 0.6s ease forwards 0.25s;
-    }
-
-    h1 .name-dim { color: var(--dim); }
-    h1 .name-accent { color: var(--accent); }
-
-    .hero-bio {
-      font-size: 1.1rem;
-      color: var(--text-soft);
-      max-width: 520px;
-      margin-bottom: 2.5rem;
-      line-height: 1.7;
-      opacity: 0;
-      animation: fadeUp 0.6s ease forwards 0.4s;
-    }
-
-    .hero-links {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      opacity: 0;
-      animation: fadeUp 0.6s ease forwards 0.55s;
-    }
-
+    .hero p strong { color: var(--ink); font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
+      display: inline-block;
+      padding: 0.7rem 1.3rem;
+      border-radius: 999px;
+      font-weight: 500;
       text-decoration: none;
-      border-radius: 3px;
-      transition: all 0.2s;
-      cursor: pointer;
+      border: 1.5px solid var(--ink);
+    }
+    .btn-primary { background: var(--ink); color: var(--bg); }
+    .btn-primary:hover { background: transparent; color: var(--ink); }
+    .btn-secondary { color: var(--ink); }
+    .btn-secondary:hover { background: var(--ink); color: var(--bg); }
+
+    /* The gem: decorative, shifts color slowly and follows the pointer */
+    .gem { width: 100%; max-width: 380px; justify-self: center; }
+    .gem svg {
+      width: 100%; height: auto; overflow: visible;
+      filter: hue-rotate(var(--hue, 0deg));
+      transition: filter 0.5s ease-out;
+    }
+    .gem .facets { animation: drift 24s linear infinite; }
+    .gem polygon { stroke: var(--bg); stroke-width: 2; stroke-linejoin: round; }
+    @keyframes drift {
+      from { filter: hue-rotate(0deg); }
+      to   { filter: hue-rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gem .facets { animation: none; }
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: var(--bg);
+    /* ---------- Sections ---------- */
+    section { padding: 4.5rem 0; }
+    h2 {
+      font-family: var(--display);
       font-weight: 700;
-      border: 1px solid var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: transparent;
-      color: var(--accent);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-soft);
-      border: 1px solid var(--border);
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* ── Scan line animation on hero ─────────────────────────── */
-    .hero-scan {
-      position: absolute;
-      right: 3rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 320px;
-      height: 320px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      opacity: 0;
-      animation: fadeUp 0.8s ease forwards 0.7s;
-    }
-
-    .hero-scan::before {
-      content: '';
-      position: absolute;
-      top: -100%;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      animation: scan 3s linear infinite;
-    }
-
-    .scan-content {
-      padding: 1.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--dim);
-      line-height: 2;
-    }
-
-    .scan-content .hi { color: var(--accent2); }
-    .scan-content .kw { color: var(--accent); }
-    .scan-content .str { color: #e5a46b; }
-    .scan-content .cm { color: var(--dim); font-style: italic; }
-
-    @keyframes scan {
-      0%   { top: -5%; }
-      100% { top: 105%; }
-    }
-
-    /* ── Section headers ─────────────────────────────────────── */
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 3rem;
-    }
-
-    .section-num {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--accent);
-      letter-spacing: 0.1em;
-    }
-
-    .section-title {
-      font-size: 1.8rem;
-      font-weight: 700;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      line-height: 1.05;
       letter-spacing: -0.02em;
+      margin: 0 0 1rem;
     }
-
-    .section-line {
-      flex: 1;
-      height: 1px;
-      background: var(--border);
+    h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.3rem;
+      line-height: 1.25;
+      margin: 0 0 0.5rem;
     }
+    .lede { font-size: 1.25rem; max-width: var(--measure); margin: 0 0 2rem; color: var(--muted); }
+    p { margin: 0 0 1rem; }
 
-    /* ── About ───────────────────────────────────────────────── */
-    #about {
-      padding: 8rem 3rem;
-      max-width: 1100px;
-      margin: 0 auto;
+    /* ---------- OPAL feature ---------- */
+    .opal { background: var(--surface); border-block: 1px solid var(--line); }
+    .status {
+      max-width: var(--measure);
+      padding-left: 1rem;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      margin: 1.5rem 0 3rem;
     }
+    .status strong { color: var(--ink); }
+    .systems {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem 3.5rem;
+    }
+    .systems > div { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+    .systems p { color: var(--muted); max-width: 52ch; }
+    .built-with { margin-top: 3rem; color: var(--muted); }
+    .built-with strong { color: var(--ink); }
 
+    /* ---------- Other work ---------- */
+    .work-item { max-width: var(--measure); margin-bottom: 3rem; }
+    .work-item .meta { color: var(--muted); margin: 0 0 0.75rem; }
+    .work-item ul { margin: 0; padding-left: 1.2rem; }
+    .work-item li { margin-bottom: 0.4rem; }
+
+    /* ---------- About ---------- */
     .about-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
       align-items: start;
     }
-
-    .about-text p {
-      color: var(--text-soft);
-      line-height: 1.8;
-      margin-bottom: 1rem;
-      font-size: 1rem;
-    }
-
-    .about-text p strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .about-details {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-    }
-
-    .detail-row {
-      display: flex;
-      gap: 1rem;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-    }
-
-    .detail-label {
-      color: var(--dim);
-      min-width: 80px;
-    }
-
-    .detail-val { color: var(--accent); }
-
-    /* ── Skills ──────────────────────────────────────────────── */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-    }
-
-    .skill-group {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1.25rem;
-      transition: border-color 0.2s;
-    }
-
-    .skill-group:hover { border-color: var(--accent); }
-
-    .skill-group-label {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--accent);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 0.75rem;
-    }
-
-    .skill-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .skill-tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-soft);
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.6rem;
-      border-radius: 2px;
-    }
-
-    /* ── Projects ────────────────────────────────────────────── */
-    #projects {
-      padding: 8rem 3rem;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .project-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2.5rem;
-      transition: border-color 0.25s, transform 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.3s ease;
-    }
-
-    .project-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-3px);
-    }
-
-    .project-card:hover::before { transform: scaleX(1); }
-
-    .project-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1rem;
-    }
-
-    .project-name {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.25rem;
-    }
-
-    .project-sub {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--accent);
-      letter-spacing: 0.08em;
-    }
-
-    .project-links {
-      display: flex;
-      gap: 0.75rem;
-    }
-
-    .project-link {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-soft);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      padding: 0.3rem 0.75rem;
-      border-radius: 2px;
-      transition: all 0.2s;
-    }
-
-    .project-link:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .project-desc {
-      color: var(--text-soft);
-      font-size: 0.95rem;
-      line-height: 1.7;
-      margin-bottom: 1.5rem;
-    }
-
-    .project-features {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .feature {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-soft);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .feature::before {
-      content: '✓';
-      color: var(--accent2);
-      font-size: 0.65rem;
-    }
-
-    .project-stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .stack-tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--accent);
-      background: rgba(0, 212, 255, 0.06);
-      border: 1px solid rgba(0, 212, 255, 0.2);
-      padding: 0.2rem 0.55rem;
-      border-radius: 2px;
-    }
-
-    /* ── Stats bar inside project card ───────────────────────── */
-    .project-stats {
-      display: flex;
-      gap: 2rem;
-      padding: 1rem 0;
-      border-top: 1px solid var(--border);
-      margin-top: 1.5rem;
-    }
-
-    .stat {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-    }
-
-    .stat-val {
-      color: var(--accent2);
-      font-weight: 700;
-      display: block;
-      font-size: 1rem;
-    }
-
-    .stat-label { color: var(--dim); }
-
-    /* ── Contact ─────────────────────────────────────────────── */
-    #contact {
-      padding: 8rem 3rem;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .contact-inner {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 3rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 2rem;
-    }
-
-    .contact-text h3 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.02em;
-    }
-
-    .contact-text p {
-      color: var(--text-soft);
-      font-size: 0.95rem;
-      max-width: 400px;
-    }
-
-    .contact-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      min-width: 220px;
-    }
-
-    .contact-row {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-    }
-
-    .contact-icon {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
+    .about-grid p { max-width: 58ch; }
+    pre {
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-family: var(--mono);
       font-size: 0.9rem;
-      flex-shrink: 0;
+      line-height: 1.7;
+      overflow-x: auto;
     }
-
-    .contact-row a {
-      color: var(--text-soft);
-      text-decoration: none;
-      transition: color 0.2s;
+    .c-key { color: var(--accent); }
+    .c-str { color: #2b8a7a; }
+    .c-num { color: #9b4fb8; }
+    .c-com { color: var(--muted); }
+    @media (prefers-color-scheme: dark) {
+      .c-str { color: #6fd0bf; }
+      .c-num { color: #cf9cf0; }
     }
+    .skills { margin-top: 1.5rem; }
+    .skills p { margin-bottom: 0.4rem; }
 
-    .contact-row a:hover { color: var(--accent); }
-
-    /* ── Footer ──────────────────────────────────────────────── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem 3rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: relative;
-      z-index: 1;
+    /* ---------- Contact ---------- */
+    .contact { border-top: 1px solid var(--line); }
+    .contact p { max-width: 48ch; font-size: 1.15rem; }
+    .contact-links { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
+    .contact-links > li > span:first-child { display: inline-block; width: 6rem; color: var(--muted); }
+    .copy {
+      margin-left: 0.75rem; padding: 0.15rem 0.7rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font: inherit; font-size: 0.85rem; cursor: pointer;
     }
+    .copy:hover { border-color: var(--ink); }
+    .copied { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
 
-    footer p {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--dim);
-    }
+    footer { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.9rem; }
 
-    footer span { color: var(--accent); }
-
-    /* ── Animations ──────────────────────────────────────────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ── Responsive ──────────────────────────────────────────── */
-    @media (max-width: 900px) {
-      nav { padding: 1rem 1.5rem; }
-      .nav-links { gap: 1.5rem; }
-      #hero { padding: 6rem 1.5rem 3rem; }
-      .hero-scan { display: none; }
-      #about, #projects, #contact { padding: 5rem 1.5rem; }
-      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-      .contact-inner { flex-direction: column; }
-      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
-    }
-
-    @media (max-width: 600px) {
-      .nav-links { display: none; }
-      .project-features { grid-template-columns: 1fr; }
-      .skills-grid { grid-template-columns: 1fr; }
-      .project-stats { flex-wrap: wrap; gap: 1rem; }
+    /* ---------- Small screens ---------- */
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; padding-top: 1rem; }
+      .gem { max-width: 130px; justify-self: start; order: -1; }
+      .hero { gap: 1.25rem; }
+      .systems, .about-grid { grid-template-columns: 1fr; }
+      .nav { justify-content: flex-start; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
     }
   </style>
 </head>
 <body>
+  <a class="skip" href="#opal">Skip to projects</a>
 
-  <!-- ── Navigation ── -->
-  <nav>
-    <div class="nav-logo"><span>~/</span>russell-evans</div>
-    <ul class="nav-links">
-      <li><a href="#about">about</a></li>
-      <li><a href="#projects">projects</a></li>
-      <li><a href="#contact">contact</a></li>
-    </ul>
-  </nav>
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a href="#opal">Project: OPAL</a>
+      <a href="#work">Other work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
 
-  <!-- ── Hero ── -->
-  <section id="hero">
-    <div class="hero-inner">
-      <p class="hero-tag">CS Student · UCSC · Class of 2028</p>
-      <h1>
-        <span class="name-dim">Russell</span><br>
-        <span class="name-accent">Evans</span>
-      </h1>
-      <p class="hero-bio">
-        Computer Science student with a focus on systems programming and cybersecurity.
-        I build things close to the metal — from memory allocators to network tools.
-      </p>
-      <div class="hero-links">
-        <a href="#projects" class="btn btn-primary">View Projects</a>
-        <a href="https://github.com/rulevans-hue" target="_blank" class="btn btn-ghost">GitHub ↗</a>
-        <a href="mailto:russellevansisworking@gmail.com" class="btn btn-ghost">Contact</a>
-      </div>
-    </div>
-
-    <div class="hero-scan">
-      <div class="scan-content">
-        <div><span class="cm">// russell_evans.c</span></div>
-        <div>&nbsp;</div>
-        <div><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span></div>
-        <div><span class="kw">#include</span> <span class="str">"allocator.h"</span></div>
-        <div>&nbsp;</div>
-        <div><span class="kw">int</span> main() {</div>
-        <div>&nbsp;&nbsp;<span class="cm">// CS student @ UCSC</span></div>
-        <div>&nbsp;&nbsp;<span class="kw">char</span> *goal =</div>
-        <div>&nbsp;&nbsp;&nbsp;&nbsp;my_malloc(<span class="str">64</span>);</div>
-        <div>&nbsp;&nbsp;strcpy(goal,</div>
-        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"internship_2026"</span>);</div>
-        <div>&nbsp;&nbsp;<span class="hi">return</span> <span class="str">0</span>;</div>
-        <div>}</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── About ── -->
-  <section id="about">
-    <div class="section-header reveal">
-      <span class="section-num">01.</span>
-      <h2 class="section-title">About</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-text reveal">
-        <p>
-          I'm <strong>Russell Evans</strong>, an ambitious Computer Science student at
-          <strong>UC Santa Cruz</strong>, set to graduate in 2028. I'm drawn to the parts
-          of computing that most people take for granted — memory management, operating
-          systems, and network security.
-        </p>
-        <p>
-          I'm interested in <strong>cybersecurity</strong> and building programs that
-          are genuinely useful. I like understanding how things work at a low level before
-          reaching for abstractions.
-        </p>
-        <div class="about-details">
-          <div class="detail-row">
-            <span class="detail-label">school</span>
-            <span class="detail-val">UC Santa Cruz</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">major</span>
-            <span class="detail-val">Computer Science</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">grad</span>
-            <span class="detail-val">2028</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">focus</span>
-            <span class="detail-val">Systems / Security</span>
-          </div>
+    <header class="hero">
+      <div>
+        <h1><span>Russell</span><span>Evans</span></h1>
+        <p>I'm a computer science student at <strong>UC Santa Cruz</strong>, class of 2028. I write systems code in C, and I'm building a game on my own C engine.</p>
+        <p>Looking for software and security internships for summer 2027.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:russellevansisworking@gmail.com">Email me</a>
+          <a class="btn btn-secondary" href="Russell_Evans_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
         </div>
       </div>
 
-      <div class="skills-grid reveal">
-        <div class="skill-group">
-          <div class="skill-group-label">Languages</div>
-          <div class="skill-tags">
-            <span class="skill-tag">C</span>
-            <span class="skill-tag">Python</span>
-          </div>
-        </div>
-        <div class="skill-group">
-          <div class="skill-group-label">Systems</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Linux</span>
-            <span class="skill-tag">Networking</span>
-            <span class="skill-tag">Git</span>
-          </div>
-        </div>
-        <div class="skill-group">
-          <div class="skill-group-label">Data / ML</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Data Cleaning</span>
-            <span class="skill-tag">Machine Learning</span>
-          </div>
-        </div>
-        <div class="skill-group">
-          <div class="skill-group-label">Concepts</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Memory Mgmt</span>
-            <span class="skill-tag">Concurrency</span>
-            <span class="skill-tag">Algorithms</span>
-          </div>
-        </div>
+      <div class="gem" aria-hidden="true">
+        <svg viewBox="0 0 400 400">
+          <g class="facets">
+            <!-- crown -->
+            <polygon points="130,50 40,150 120,150"  fill="#3bb8a7" />
+            <polygon points="130,50 120,150 200,150" fill="#5b8fe0" />
+            <polygon points="130,50 200,150 270,50"  fill="#8fd3e6" />
+            <polygon points="150,58 200,128 250,58" fill="#ffffff" opacity="0.35" />
+            <polygon points="270,50 200,150 280,150" fill="#8a67d8" />
+            <polygon points="270,50 280,150 360,150" fill="#d86aa6" />
+            <!-- pavilion -->
+            <polygon points="40,150 120,150 200,370"  fill="#6ccb7c" />
+            <polygon points="120,150 200,150 200,370" fill="#4a7fd6" />
+            <polygon points="200,150 280,150 200,370" fill="#e3b04b" />
+            <polygon points="280,150 360,150 200,370" fill="#3bb8a7" />
+          </g>
+        </svg>
       </div>
-    </div>
-  </section>
+    </header>
+  </div>
 
-  <!-- ── Projects ── -->
-  <section id="projects">
-    <div class="section-header reveal">
-      <span class="section-num">02.</span>
-      <h2 class="section-title">Projects</h2>
-      <div class="section-line"></div>
-    </div>
+  <!-- ================= Project: OPAL ================= -->
+  <section class="opal" id="opal">
+    <div class="wrap">
+      <h2>Project: OPAL</h2>
+      <p class="lede">An original story-driven JRPG I'm building solo on my own C engine, with menus and dialogue rendered by a real-time fluid simulation.</p>
 
-    <div class="project-card reveal">
-      <div class="project-top">
+      <p class="status"><strong>Status:</strong> in development. The engine systems are implemented, and I'm building the first location in Godot. Combat and dungeon scenes aren't connected to the Godot client yet, so there's no public playable build.</p>
+
+      <div class="systems">
         <div>
-          <div class="project-name">Memory Allocator</div>
-          <div class="project-sub">Systems Programming · C</div>
+          <h3>Engine architecture</h3>
+          <p>All gameplay logic lives in a renderer-agnostic C engine with separate modules for combat, dialogue, dungeons, entities, game state, and saving. The engine doesn't know what draws it, and that paid off: the same engine powered my original SDL2 client and now powers a Godot 4 client.</p>
         </div>
-        <div class="project-links">
-          <a href="https://github.com/rulevans-hue/Memory-Allocator" target="_blank" class="project-link">GitHub ↗</a>
+        <div>
+          <h3>C-to-Godot bridge</h3>
+          <p>A C++ GDExtension layer, compiled with SCons, exposes engine functions to Godot's scripting language. I develop across Windows and WSL2 (Ubuntu).</p>
+        </div>
+        <div>
+          <h3>Game systems in C</h3>
+          <p>Turn-based combat with ten elemental types, where hitting a weakness grants an extra turn. Party stats and leveling, relationships with other characters, branching dialogue gated by story flags, inventory and shops, an in-game calendar, and save/load.</p>
+        </div>
+        <div>
+          <h3>Movement and camera</h3>
+          <p>The player controller is a 12-state movement state machine. Scenes use fixed-angle cinematic cameras triggered by volumes in the level, with a spring-damper model for subtle camera sway.</p>
+        </div>
+        <div>
+          <h3>Tooling</h3>
+          <p>An offline Python tool reproduces the game's projection math exactly, so I can prototype camera shots without rebuilding the game. A procedural pipeline generates shared materials, props, and tile libraries for level art.</p>
         </div>
       </div>
 
-      <p class="project-desc">
-        A full implementation of <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">malloc</code>,
-        <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">free</code>,
-        <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">realloc</code>, and
-        <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">calloc</code>
-        written from scratch in C. Uses <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">sbrk</code>
-        for heap management and <code style="color:var(--accent);font-family:var(--font-mono);font-size:0.85em">mmap</code>
-        for large allocations, with boundary-tag coalescing to combat fragmentation.
-        Passes a 29-test suite with zero Valgrind errors.
-      </p>
+      <p class="built-with"><strong>Built with</strong> C, C++, Godot 4, GDScript, Python, SDL2, and SCons.</p>
+    </div>
+  </section>
 
-      <div class="project-features">
-        <span class="feature">Block splitting &amp; coalescing</span>
-        <span class="feature">Boundary tags (O(1) coalesce)</span>
-        <span class="feature">First-fit, best-fit, worst-fit</span>
-        <span class="feature">Thread-safe (pthreads mutex)</span>
-        <span class="feature">mmap for allocations ≥ 128KB</span>
-        <span class="feature">Heap visualizer (my_heap_dump)</span>
-        <span class="feature">Valgrind clean — 0 errors</span>
-        <span class="feature">Benchmarked vs glibc malloc</span>
+  <!-- ================= Other work ================= -->
+  <section id="work">
+    <div class="wrap">
+      <h2>Other work</h2>
+
+      <div class="work-item">
+        <h3>Data structures and algorithms</h3>
+        <p class="meta">UCSC CSE 101, spring 2026. C and C++.</p>
+        <ul>
+          <li>Extended a binary search tree dictionary into a self-balancing Red-Black Tree in C++, passing all grader tests with zero Valgrind memory errors.</li>
+          <li>Implemented Kosaraju's algorithm to find strongly connected components, on a custom graph ADT in C using depth-first search.</li>
+          <li>Built a sparse matrix calculator in C on top of a reusable, generic linked-list ADT.</li>
+        </ul>
       </div>
 
-      <div class="project-stack">
-        <span class="stack-tag">C</span>
-        <span class="stack-tag">pthreads</span>
-        <span class="stack-tag">sbrk</span>
-        <span class="stack-tag">mmap</span>
-        <span class="stack-tag">Valgrind</span>
-        <span class="stack-tag">Makefile</span>
-        <span class="stack-tag">Linux</span>
-      </div>
-
-      <div class="project-stats">
-        <div class="stat">
-          <span class="stat-val">29/29</span>
-          <span class="stat-label">tests passing</span>
-        </div>
-        <div class="stat">
-          <span class="stat-val">0</span>
-          <span class="stat-label">Valgrind errors</span>
-        </div>
-        <div class="stat">
-          <span class="stat-val">3</span>
-          <span class="stat-label">alloc strategies</span>
-        </div>
-        <div class="stat">
-          <span class="stat-val">128KB</span>
-          <span class="stat-label">mmap threshold</span>
-        </div>
+      <div class="work-item">
+        <h3>Victorian election model</h3>
+        <p class="meta">In progress.</p>
+        <p>A model to predict the 2026 state election in Victoria, Australia, held November 28. I'll post the method and how it performed after the results are in.</p>
       </div>
     </div>
   </section>
 
-  <!-- ── Contact ── -->
-  <section id="contact">
-    <div class="section-header reveal">
-      <span class="section-num">03.</span>
-      <h2 class="section-title">Contact</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="contact-inner reveal">
-      <div class="contact-text">
-        <h3>Let's connect.</h3>
-        <p>
-          I'm currently looking for internship opportunities for 2025/2026.
-          If you're working on something interesting or want to talk systems
-          and security, reach out.
-        </p>
-      </div>
-      <div class="contact-actions">
-        <div class="contact-row">
-          <div class="contact-icon">@</div>
-          <a href="mailto:russellevansisworking@gmail.com">russellevansisworking@gmail.com</a>
-        </div>
-        <div class="contact-row">
-          <div class="contact-icon">gh</div>
-          <a href="https://github.com/rulevans-hue" target="_blank">github.com/rulevans-hue</a>
+  <!-- ================= About ================= -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <h2>About</h2>
+        <p>I'm drawn to the parts of computing most people take for granted: how memory is laid out, how programs actually run, and what happens when they break. That's why I build in C, and it's why I'm heading toward security, especially how low-level bugs turn into exploits.</p>
+        <div class="skills">
+          <p><strong>Languages:</strong> C, C++, Python, GDScript</p>
+          <p><strong>Tools:</strong> Linux, Git, Valgrind, Make, Godot 4, SDL2, SCons, WSL</p>
         </div>
       </div>
+<pre><code><span class="c-com">// whoami.c</span>
+<span class="c-key">struct</span> Student russell = {
+    .school  = <span class="c-str">"UC Santa Cruz"</span>,
+    .major   = <span class="c-str">"Computer Science"</span>,
+    .grad    = <span class="c-num">2028</span>,
+    .focus   = <span class="c-str">"systems, security"</span>,
+    .seeking = <span class="c-str">"internship, summer 2027"</span>,
+};</code></pre>
     </div>
   </section>
 
-  <!-- ── Footer ── -->
+  <!-- ================= Contact ================= -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <h2>Get in touch</h2>
+      <p>If you're hiring for summer 2027 or want to talk systems, game engines, or security, email me.</p>
+      <ul class="contact-links">
+        <li><span>Email</span><a href="mailto:russellevansisworking@gmail.com">russellevansisworking@gmail.com</a><button class="copy" type="button" data-copy="russellevansisworking@gmail.com">Copy</button><span class="copied" role="status" aria-live="polite"></span></li>
+        <li><span>GitHub</span><a href="https://github.com/rulevans-hue" target="_blank" rel="noopener noreferrer">github.com/rulevans-hue</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/russell-evans-72b26b2a4" target="_blank" rel="noopener noreferrer">linkedin.com/in/russell-evans-72b26b2a4</a></li>
+        <li><span>Résumé</span><a href="Russell_Evans_Resume.pdf" target="_blank" rel="noopener">View PDF</a></li>
+      </ul>
+    </div>
+  </section>
+
   <footer>
-    <p>Built by <span>Russell Evans</span> · 2025</p>
-    <p>Hosted on <span>GitHub Pages</span></p>
+    <div class="wrap">© 2026 Russell Evans. Hosted on GitHub Pages.</div>
   </footer>
 
   <script>
-    // Scroll reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
+    // Copy the email address, for visitors without a mail app set up
+    document.querySelectorAll(".copy").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const status = button.nextElementSibling;
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          status.textContent = "Copied!";
+        } catch (err) {
+          status.textContent = "Couldn't copy, select it instead";
         }
+        setTimeout(() => { status.textContent = ""; }, 2500);
       });
-    }, { threshold: 0.1 });
+    });
 
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    // Nudge the gem's colors toward wherever the pointer is.
+    const gem = document.querySelector(".gem");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (gem && !reduceMotion) {
+      window.addEventListener("pointermove", (event) => {
+        const x = event.clientX / window.innerWidth;
+        const y = event.clientY / window.innerHeight;
+        const hue = Math.round((x * 0.7 + y * 0.3) * 120);
+        gem.style.setProperty("--hue", hue + "deg");
+      });
+    }
   </script>
 </body>
 </html>
-```
